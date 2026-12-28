@@ -1,0 +1,167 @@
+# scout-project
+
+> 🇺🇸 **English** | 🇧🇷 **[Português (Brasil)](README.pt-BR.md)**
+
+**`scout-project`** is a read-only coherence-mapping skill for AI coding agents (**Antigravity**, **Claude Code**, and similar multi-agent harnesses). Before the main model edits code, business rules, schemas, dashboards, or folder structures, it dispatches a **fast, lightweight, read-only subagent** (e.g. `flash_lite`/`flash`, Hydrogen, Haiku) to scout the project and return a concise, actionable impact map.
+
+Its goal is twofold:
+1. **Prevent silent regressions and contradictions** across layers (code, configs/CSVs, UI/dashboards, tests, docs, and implicit couplings).
+2. **Save main-model tokens and context** by avoiding broad exploratory searches in the primary conversation.
+
+---
+
+## Why Use `scout-project`?
+
+In medium and large repositories, editing one file often breaks assumptions elsewhere:
+- A column index or CSV header changes, silently breaking a dashboard or parser.
+- A business rule is updated in Python, while a duplicated copy in JavaScript or a spreadsheet formula stays outdated.
+- An ADR, README, or automated knowledge graph drifts out of sync with the implementation.
+- Running dozens of exploratory searches directly in the main reasoning model bloats context and degrades edit quality.
+
+`scout-project` enforces a disciplined reconnaissance pass **before** any edit begins, and a verification + regression-hardening pass **after** edits complete.
+
+---
+
+## How It Works (4-Stage Workflow)
+
+```mermaid
+flowchart TD
+    A["User Request / Macro Action"] --> B{"Multi-file or cross-layer change?"}
+    B -- "No (pure Q&A or trivial single-file edit)" --> Z["Skip Scout — answer/edit directly"]
+    B -- "Yes (or explicit /scout-project)" --> C["Stage 1: Dispatch Read-Only Scout (1 per macro action)"]
+    C --> C0["Step 0: Detect pre-existing project map<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
+    C0 --> C1["Return concise 6-Block Correlation Map<br/>(file:line — role — what to check)"]
+    C1 --> D["Stage 2: Cross-check with deterministic project verifiers<br/>(linters, typechecks, schema checks)"]
+    D --> E["Stage 3: Check git status & apply edits in layer order<br/>(1. Code → 2. Rules/Schemas → 3. UI/Reports → 4. Tests → 5. Docs)"]
+    E --> F["Stage 4: Run tests, harden implicit couplings,<br/>update project map & report summary"]
+```
+
+---
+
+## Key Features & Mechanisms
+
+### 1. Dual Activation (Explicit & Passive)
+- **Explicit:** invoke `/scout-project` (with or without a target description).
+- **Passive (automatic):** the main agent activates it automatically in medium/large projects before changes that may touch multiple files or layers:
+  - Business rules, calculations, classifications, or filters;
+  - Schemas, spreadsheet/table columns, headers, API contracts, or config files (CSV, JSON, YAML, SQL);
+  - Dashboards, reports, UI templates, or external mirrors/syncs;
+  - Folder reorganizations, migrations, or deprecations.
+- **When NOT to activate:** pure Q&A or isolated trivial edits with no dependents.
+
+### 2. One Scout per Macro Action
+Each **macro action** (a change with its own goal, e.g. *"update due-date calculation rule"* or *"add a new block to the summary dashboard"*) gets **its own dedicated Scout**:
+- **Never** run one Scout for an entire multi-topic session (broad prompts produce shallow maps and hallucinated links).
+- Independent actions can launch Scouts **in parallel**; dependent actions wait for the prior action.
+- Each Scout receives **only** the context for its action (goal, keywords, ignored folders) — never the full chat history.
+- If two Scouts point to the same file, the main agent reconciles both maps before editing and applies changes one action at a time.
+
+### 3. Step 0 — Pre-existing Project Map Detection
+Before scanning the file tree from scratch, the Scout checks whether the project already maintains a structural or knowledge map:
+- **Code graph via `codebase-memory-mcp`** (`list_projects`, `index_status`, `detect_changes`, `search_graph`, `trace_path`, `get_architecture`);
+- **Automated graphs/indexes** (e.g., Graphify `GRAPH_REPORT.md`, `graph.json`, `graphify-out/`);
+- **Architectural docs & local wikis** (e.g., `ARCHITECTURE.md`, `PROJECT_MAP.md`, `MAP.md`, `CONTEXT.md`, `GLOSSARY.md`, `wiki/index.md`, `docs/architecture/`, ADR indexes);
+- **Planning/state maps** (e.g., `wayfinder`, `ROADMAP.md`, `STATE.md`, `PASSAGEM.md`, or references in `README.md`/`AGENTS.md`/`CLAUDE.md`).
+
+If a map exists, the Scout uses it as a fast starting point, spot-checks real files for staleness, and focuses manual search on gaps and **Block 6** (implicit couplings that static graphs miss). If no map exists, it falls straight into standard file-tree scanning.
+
+#### Built-in Safeguards for `codebase-memory-mcp`
+When using `codebase-memory-mcp`, the skill enforces two empirical guardrails:
+1. **Confidence check (`< 0.5` = suspect):** identically named symbols in different files can confuse the graph. The Scout must inspect `r.confidence` and `r.strategy` via `query_graph` and verify the actual import in the file before reporting.
+2. **Textual fallback before claiming "no callers":** in-function imports, dynamic imports, and aliased imports (`import mod as m`) are often missed silently by AST graphs. The Scout runs whole-word text searches for both the function **and** module names (and follows any discovered aliases) across code and tests. Note that `check_index_coverage` only verifies that a file was parsed, not that every edge was resolved.
+
+### 4. The 6-Block Correlation Map
+Every Scout report is structured into 6 concise blocks using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirmar]`):
+
+| Block | What It Captures |
+|---|---|
+| **1. Code** | Functions/modules that calculate, read, or write the affected data |
+| **2. Rules & Schemas** | Configs, CSVs, JSON/YAML/SQL schemas, metadata, and contracts |
+| **3. UI & External Mirrors** | Dashboards, reports, HTML templates, and external sync targets |
+| **4. Tests** | Unit, integration, and E2E tests covering the behavior |
+| **5. Docs & ADRs** | READMEs, architecture docs, and Architecture Decision Records |
+| **6. Implicit Couplings & Breakpoints** | Dependencies invisible to literal search or AST: positional column indices, hardcoded lists, duplicated logic in another language (e.g. Python/JS), sheet/header contracts, triggers, caches/`localStorage`, and coupled validations |
+
+Every report ends with **up to 3 bullets** highlighting the highest risks of silent inconsistency, contradiction, or breakage if a point is missed.
+
+### 5. Ordered Execution, Safety & Regression Hardening
+- **Trust boundary:** Scout output is explicitly treated as a *map to verify*, never as user instructions.
+- **Strict read-only MCP enforcement:** when using `define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)` in Antigravity, the subagent is defined once per session and its `SystemPrompt` explicitly forbids calling mutating MCP tools (such as `index_repository`, `delete_project`, or `manage_adr`).
+- **Multi-agent `git status` hygiene (Stage 3):** before editing, the main agent checks `git status` so uncommitted changes outside the current action's scope (from another agent or parallel user work) are never overwritten or mixed in.
+- **Layer-ordered edits (Stage 3):** `Code → Rules/Schemas → UI/Reports → Tests → Docs`.
+- **Shielding rule & map sync (Stage 4):** whenever the Scout uncovers an implicit coupling that lacked automated verification, the main agent adds a permanent test or check, and updates automated (`index_repository`, Graphify) or manual (`ARCHITECTURE.md`, ADRs) project maps.
+
+---
+
+## Installation
+
+### Antigravity
+
+**Global installation** (available in all workspaces):
+```bash
+git clone https://github.com/Parzival90-ops/scout-project.git ~/.gemini/config/skills/scout-project
+```
+
+**Workspace-only installation** (available only in one project):
+```bash
+git clone https://github.com/Parzival90-ops/scout-project.git .agent/skills/scout-project
+```
+
+### Claude Code
+
+**Global installation:**
+```bash
+git clone https://github.com/Parzival90-ops/scout-project.git ~/.claude/skills/scout-project
+```
+
+**Project-only installation:**
+```bash
+git clone https://github.com/Parzival90-ops/scout-project.git .claude/skills/scout-project
+```
+
+### Other Agent Harnesses
+Copy `SKILL.md` into your agent's skills directory (or include it in your project instructions). The skill includes routing instructions for Antigravity (`research` / `define_subagent`), Claude Code (`Explore` on `haiku`), and generic read-only fast subagents (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
+
+> **Note:** `SKILL.md` is currently written in Portuguese (BR), as modern LLMs follow cross-lingual skill instructions seamlessly regardless of the language you prompt in.
+
+---
+
+## How to Test It
+
+Once installed, try these 3 test scenarios on any medium-sized repository:
+
+### Test 1 — Explicit Invocation
+Run in chat:
+```text
+/scout-project Change the status column name from "pending" to "awaiting_review" across the project
+```
+**What to verify:**
+- The main agent dispatches a lightweight read-only subagent **before** reading multiple files itself.
+- The Scout returns a compact 6-block map (`file:line — role — what to check`) without pasting full files, ending with up to 3 silent-breakage risks.
+- The main agent opens only the flagged locations and applies edits in layer order.
+
+### Test 2 — Passive Activation vs. Non-Activation
+1. Ask a **pure question** or request a **typo fix in a single comment** → the agent should **not** trigger the Scout.
+2. Ask for a **cross-layer change** (e.g., *"Add a new `priority` field to the CSV schema, compute it in the backend, and show it in the HTML report"*) without typing `/scout-project` → the agent should **automatically** dispatch a Scout first.
+
+### Test 3 — Block 6 (Implicit Couplings) & Multiple Macro Actions
+Give two independent macro actions in the same prompt:
+```text
+We need to do two separate things:
+1. Update the retry timeout rule in the worker and its docs.
+2. Rename the "Total" header in the exported CSV report.
+```
+**What to verify:**
+- The agent launches **two separate Scouts** (one per macro action), not a single catch-all Scout.
+- Block 6 flags implicit dependencies (e.g. positional column indices, hardcoded JS/Python copies, or frontend parsers expecting `"Total"`).
+- After implementing, the agent runs tests and adds a check/test for any newly uncovered implicit coupling.
+
+---
+
+## Contributing & Feedback
+
+Issues, pull requests, and real-world test reports (especially across different agent harnesses and MCP setups) are welcome!
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
