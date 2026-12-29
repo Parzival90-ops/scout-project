@@ -71,7 +71,7 @@ When using `codebase-memory-mcp`, the skill enforces two empirical guardrails:
 2. **Textual fallback before claiming "no callers":** in-function imports, dynamic imports, and aliased imports (`import mod as m`) are often missed silently by AST graphs. The Scout runs whole-word text searches for both the function **and** module names (and follows any discovered aliases) across code and tests. Note that `check_index_coverage` only verifies that a file was parsed, not that every edge was resolved.
 
 ### 4. The 6-Block Correlation Map
-Every Scout report is structured into 6 concise blocks using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirmar]`):
+Every Scout report is structured into 6 concise blocks using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
 
 | Block | What It Captures |
 |---|---|
@@ -122,7 +122,15 @@ git clone https://github.com/Parzival90-ops/scout-project.git .claude/skills/sco
 ### Other Agent Harnesses
 Copy `SKILL.md` into your agent's skills directory (or include it in your project instructions). The skill includes routing instructions for Antigravity (`research` / `define_subagent`), Claude Code (`Explore` on `haiku`), and generic read-only fast subagents (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
 
-> **Note:** `SKILL.md` is currently written in Portuguese (BR), as modern LLMs follow cross-lingual skill instructions seamlessly regardless of the language you prompt in.
+### Choosing the Skill Language (`SKILL.md` vs `SKILL.pt-BR.md`)
+This repository ships **identical versions of the skill in two languages**:
+- **`SKILL.md`** — English (active by default when you clone the repo).
+- **`SKILL.pt-BR.md`** — Portuguese (Brazil).
+
+If you prefer the Portuguese skill instructions to be the active `SKILL.md`, run inside the cloned skill folder:
+```bash
+cp SKILL.pt-BR.md SKILL.md
+```
 
 ---
 
