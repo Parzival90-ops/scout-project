@@ -3,7 +3,7 @@ name: scout-project
 description: >-
   Dispatches a fast, lightweight, read-only subagent (e.g., flash_lite/flash,
   Hydrogen, Haiku) to map the project before any structural adjustment,
-  identifying related areas, dependencies, breakpoints, inconsistencies, and
+  identifying related areas, dependencies, breaking points, inconsistencies, and
   potential contradictions. Can be invoked explicitly via /scout-project or
   used passively by the main agent in medium or large projects whenever a
   change may affect more than one file or layer, saving main-model tokens and
@@ -34,7 +34,7 @@ Before running broad searches or opening multiple files in the main context, del
 
 - **Antigravity:**
   - **Standard flow (no MCP):** `invoke_subagent(TypeName="research", Model="flash_lite", Role="Coherence Scout", Prompt=...)` (use `Model="flash"` if deeper semantic code analysis is needed).
-  - **With `codebase-memory-mcp` active:** the native `research` subagent does not guarantee access to MCP tools. Define **once per session** a read-only subagent with MCP enabled (`define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)`) and reuse it via `invoke_subagent` for each macro action, using `Model="flash"` when Cypher queries (`query_graph`) are involved — or run the quick initial graph query in the main agent and hand the slice to the `research` Scout. Since `EnableMCPTools=True` also exposes mutating MCP tools, explicitly forbid any write/mutating MCP calls in the subagent's `SystemPrompt` (e.g., `index_repository`, `delete_project`, `manage_adr`, or write tools from other MCP servers).
+  - **With `codebase-memory-mcp` active:** the native `research` subagent does not guarantee access to MCP tools. Define **once per session** a read-only subagent with MCP enabled (`define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)`) and reuse that definition, launching a new instance via `invoke_subagent` for each macro action, using `Model="flash"` when Cypher queries (`query_graph`) are involved — or run the quick initial graph query in the main agent and hand the slice to the `research` Scout. Since `EnableMCPTools=True` also exposes mutating MCP tools, explicitly forbid any write/mutating MCP calls in the subagent's `SystemPrompt` (e.g., `index_repository`, `delete_project`, `manage_adr`, or write tools from other MCP servers).
 - **Claude Code:** `Explore` subagent on the lightweight model (`haiku`).
 - **Other agents:** read-only subagent on the fastest/most economical model available (e.g., Hydrogen, Flash Lite, Haiku, Mini).
 
@@ -85,13 +85,13 @@ Step 0 (before scanning files): check whether the project has any pre-existing m
   - folders in `.gitignore`/`.cbmignore` and non-code files (CSVs, dashboards, Block 6) are outside the graph and still require searching the files.
 - If no map exists: proceed directly to normal scanning of the project tree.
 
-Map all existing correlations in the project grouped into 6 blocks:
+Map all related areas and dependencies in the project, grouped into 6 blocks:
 1. Code that calculates, writes, or reads
 2. Rules, configurations, CSVs, schemas, and metadata
 3. Dashboards, reports, HTML/UI templates, and external mirrors
 4. Tests (unit, integration, E2E)
 5. Documentation and decision records (ADRs, READMEs)
-6. Implicit couplings, contradictions, and breakpoints (dependencies that do NOT show up via literal search or AST: positional column indices, hardcoded lists, duplicated logic in another language such as Python/JS, header/tab contracts, triggers, caches/localStorage, validations, or functions that must change together)
+6. Implicit couplings, contradictions, and breaking points (dependencies that do NOT show up via literal search or AST: positional column indices, hardcoded lists, duplicated logic in another language such as Python/JS, header/tab contracts, triggers, caches/localStorage, validations, or functions that must change together)
 
 Format for each item (if a search returns dozens of repetitive hits, group by directory/pattern instead of listing line by line; mark suspect or unverified links with `[confirm]`):
 - `path/to/file:line` — role — what needs to be checked or adjusted
@@ -114,14 +114,14 @@ With the Scout's report in hand, the main agent reads **only the flagged excerpt
 4. Tests (update existing tests + cover the new behavior);
 5. Documentation and decision records.
 
-### 4. Post-Change Verification, Shielding, and Map Update
+### 4. Post-Change Verification, Regression Hardening, and Map Update
 
 1. Run the test suite and the project's coherence verifier.
-2. **Shielding rule:** whenever the Scout or the implementation uncovers an implicit coupling that was not automatically checked, add a permanent test or verification rule to prevent future regressions.
+2. **Regression-hardening rule:** whenever the Scout or the implementation uncovers an implicit coupling that was not automatically checked, add a permanent test or verification rule to prevent future regressions.
 3. **Project map update (if one exists and was affected):**
    - **Automated map** (e.g., `codebase-memory-mcp`: run `index_repository` if `auto_watch` is not active and, if useful, `detect_changes` to validate the diff impact; Graphify or another graph/index generator): run an incremental update to keep the map synced with the current state.
    - **Manual/documentary map** (e.g., `ARCHITECTURE.md`, `PROJECT_MAP.md`, `wiki/index.md`, `GLOSSARY.md`, ADR index): update the affected sections (or explicitly record what remains pending).
-   - **No map in the project:** skip this step normally.
+   - **No map in the project:** skip this step.
 4. **Wrap-up:** report what was updated in each layer (including the map) and what remains pending.
 
 ## Token Economy Principles

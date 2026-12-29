@@ -30,7 +30,7 @@ flowchart TD
     B -- "No (pure Q&A or trivial single-file edit)" --> Z["Skip Scout — answer/edit directly"]
     B -- "Yes (or explicit /scout-project)" --> C["Stage 1: Dispatch Read-Only Scout (1 per macro action)"]
     C --> C0["Step 0: Detect pre-existing project map<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
-    C0 --> C1["Return concise 6-Block Correlation Map<br/>(file:line — role — what to check)"]
+    C0 --> C1["Return concise 6-Block Impact Map<br/>(file:line — role — what to check)"]
     C1 --> D["Stage 2: Cross-check with deterministic project verifiers<br/>(linters, typechecks, schema checks)"]
     D --> E["Stage 3: Check git status & apply edits in layer order<br/>(1. Code → 2. Rules/Schemas → 3. UI/Reports → 4. Tests → 5. Docs)"]
     E --> F["Stage 4: Run tests, harden implicit couplings,<br/>update project map & report summary"]
@@ -70,7 +70,7 @@ When using `codebase-memory-mcp`, the skill enforces two empirical guardrails:
 1. **Confidence check (`< 0.5` = suspect):** identically named symbols in different files can confuse the graph. The Scout must inspect `r.confidence` and `r.strategy` via `query_graph` and verify the actual import in the file before reporting.
 2. **Textual fallback before claiming "no callers":** in-function imports, dynamic imports, and aliased imports (`import mod as m`) are often missed silently by AST graphs. The Scout runs whole-word text searches for both the function **and** module names (and follows any discovered aliases) across code and tests. Note that `check_index_coverage` only verifies that a file was parsed, not that every edge was resolved.
 
-### 4. The 6-Block Correlation Map
+### 4. The 6-Block Impact Map
 Every Scout report is structured into 6 concise blocks using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
 
 | Block | What It Captures |
@@ -80,7 +80,7 @@ Every Scout report is structured into 6 concise blocks using the format `path/to
 | **3. UI & External Mirrors** | Dashboards, reports, HTML templates, and external sync targets |
 | **4. Tests** | Unit, integration, and E2E tests covering the behavior |
 | **5. Docs & ADRs** | READMEs, architecture docs, and Architecture Decision Records |
-| **6. Implicit Couplings & Breakpoints** | Dependencies invisible to literal search or AST: positional column indices, hardcoded lists, duplicated logic in another language (e.g. Python/JS), sheet/header contracts, triggers, caches/`localStorage`, and coupled validations |
+| **6. Implicit Couplings & Breaking Points** | Dependencies invisible to literal search or AST: positional column indices, hardcoded lists, duplicated logic in another language (e.g. Python/JS), sheet/header contracts, triggers, caches/`localStorage`, and coupled validations |
 
 Every report ends with **up to 3 bullets** highlighting the highest risks of silent inconsistency, contradiction, or breakage if a point is missed.
 
@@ -89,7 +89,7 @@ Every report ends with **up to 3 bullets** highlighting the highest risks of sil
 - **Strict read-only MCP enforcement:** when using `define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)` in Antigravity, the subagent is defined once per session and its `SystemPrompt` explicitly forbids calling mutating MCP tools (such as `index_repository`, `delete_project`, or `manage_adr`).
 - **Multi-agent `git status` hygiene (Stage 3):** before editing, the main agent checks `git status` so uncommitted changes outside the current action's scope (from another agent or parallel user work) are never overwritten or mixed in.
 - **Layer-ordered edits (Stage 3):** `Code → Rules/Schemas → UI/Reports → Tests → Docs`.
-- **Shielding rule & map sync (Stage 4):** whenever the Scout uncovers an implicit coupling that lacked automated verification, the main agent adds a permanent test or check, and updates automated (`index_repository`, Graphify) or manual (`ARCHITECTURE.md`, ADRs) project maps.
+- **Regression-hardening rule & map sync (Stage 4):** whenever the Scout uncovers an implicit coupling that lacked automated verification, the main agent adds a permanent test or check, and updates automated (`index_repository`, Graphify) or manual (`ARCHITECTURE.md`, ADRs) project maps.
 
 ---
 
@@ -141,7 +141,7 @@ Once installed, try these 3 test scenarios on any medium-sized repository:
 ### Test 1 — Explicit Invocation
 Run in chat:
 ```text
-/scout-project Change the status column name from "pending" to "awaiting_review" across the project
+/scout-project Change the status value from "pending" to "awaiting_review" across the project
 ```
 **What to verify:**
 - The main agent dispatches a lightweight read-only subagent **before** reading multiple files itself.
