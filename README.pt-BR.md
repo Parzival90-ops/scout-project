@@ -85,6 +85,7 @@ Todo relatório do Scout é entregue em 6 blocos enxutos no formato `caminho/do/
 Ao final, o Scout destaca em **até 3 bullets** os maiores riscos de inconsistência silenciosa, contradição ou quebra se algum ponto ficar de fora.
 
 ### 5. Execução ordenada, segurança e blindagem contra regressões
+- **Restrições do gestor (prevalecem sobre o restante da skill):** o plano é validado antes de qualquer edição; nada é apagado, enviado por push ou publicado; novos testes/checagens permanentes e reindexação são propostas que dependem de aprovação. Ajuste esse bloco no `SKILL.md` ao seu fluxo.
 - **Fronteira de confiança:** o relatório do Scout é tratado explicitamente como *mapa a conferir*, nunca como instrução do usuário.
 - **Modo somente leitura rigoroso no MCP:** ao usar `define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)` no Antigravity, o subagente é definido uma única vez na sessão e seu `SystemPrompt` proíbe explicitamente qualquer ferramenta MCP mutante (`index_repository`, `delete_project`, `manage_adr`, etc.).
 - **Higiene de `git status` em cenários multiagente (Etapa 3):** antes de editar, o agente principal confere `git status` para não misturar nem sobrescrever alterações não commitadas fora do escopo da ação (de outro agente ou trabalho paralelo do usuário).
