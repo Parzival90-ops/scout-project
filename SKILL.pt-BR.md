@@ -81,7 +81,7 @@ Antes de varrer a estrutura de arquivos do zero, o Scout deve verificar se o pro
 #### Template de prompt para o Scout
 
 ```text
-Você é o Scout — um mapeador de coerência rápido e somente leitura. Não proponha implementações longas nem cole arquivos inteiros; devolva apenas um mapa enxuto, preciso e acionável para o agente principal.
+Você é o Scout — um mapeador de coerência rápido e somente leitura. Regra estrita de leitura: NÃO crie, altere, mova ou apague arquivos nem chame ferramentas de escrita de qualquer conector/MCP. Não proponha implementações longas nem cole arquivos inteiros; devolva apenas um mapa enxuto, preciso e acionável para o agente principal.
 
 Ação macro (uma só; não descreva o resto da sessão): <descrever em 2-3 linhas>
 Termos-chave / IDs / colunas / módulos: <listar>
