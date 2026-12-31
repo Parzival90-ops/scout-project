@@ -27,7 +27,7 @@ A `scout-project` impõe um reconhecimento disciplinado **antes** de qualquer ed
 ```mermaid
 flowchart TD
     A["Pedido do usuário / Tarefa"] --> B{"Edição com possíveis dependentes ou arquivos não mapeados?"}
-    B -- "Não (pergunta pura ou typo de 1 linha em arquivo isolado já aberto)" --> Z["Não ativa o Scout — responde/edita direto"]
+    B -- "Não (pergunta pura ou typo de 1 linha em arquivo isolado já aberto, ou alvo já mapeado sem mudança de escopo)" --> Z["Não ativa o Scout — responde/edita direto"]
     B -- "Sim (padrão passivo automático ou /scout-project)" --> C["Etapa 1: Disparar Scout somente leitura (focado no alvo)"]
     C --> C0["Passo 0: Detectar mapa pré-existente do projeto<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
     C0 --> C1["Devolver Mapa de Impacto em 6 Blocos<br/>(arquivo:linha — papel — o que conferir; omitir blocos N/A)"]
@@ -47,7 +47,7 @@ flowchart TD
   - Schemas, colunas de planilhas/tabelas, cabeçalhos, contratos de API ou arquivos de configuração (CSV, JSON, YAML, SQL);
   - Painéis, relatórios, dashboards, UI ou sincronizações/espelhos externos;
   - Reorganização de pastas, migrações ou aposentadoria de estruturas antigas.
-- **Quando NÃO ativar:** pule apenas em perguntas puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já aberto e sabidamente isolado.
+- **Quando NÃO ativar:** pule apenas em perguntas puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já aberto e sabidamente isolado, ou alvo já mapeado nesta conversa, sem mudança de escopo.
 
 > **Dica para ativação passiva consistente:** adicione 2 linhas no seu `AGENTS.md` / `CLAUDE.md` (global ou do projeto) orientando o agente a acionar a skill `scout-project` antes de editar arquivos em qualquer repositório.
 
@@ -74,7 +74,7 @@ Quando o `codebase-memory-mcp` está disponível, a skill aplica dois cuidados o
 2. **Busca textual antes de dizer "ninguém mais usa":** imports dentro de função, dinâmicos ou com alias (`import modulo as m`) costumam faltar silenciosamente no grafo. O Scout faz busca textual por palavra inteira pelo nome da função **e** do módulo (seguindo aliases encontrados) no código e nos testes. O `check_index_coverage` só confirma que o arquivo foi lido, não que todas as ligações foram resolvidas.
 
 ### 4. Mapa de Correlações em 6 Blocos
-Todo relatório do Scout usa 6 blocos enxutos como **checklist de cobertura** (omitindo blocos que não existam no projeto em vez de preencher com N/A) no formato `caminho/do/arquivo:linha — papel — o que precisa ser conferido ou ajustado` (agrupando ocorrências repetitivas por diretório/padrão e marcando ligações suspeitas ou não validadas com `[confirmar]`):
+Todo relatório do Scout usa 6 blocos enxutos como **checklist de cobertura** (omitindo blocos que não existam no projeto em vez de preencher com N/A e listando os omitidos na linha final "Blocos omitidos") no formato `caminho/do/arquivo:linha — papel — o que precisa ser conferido ou ajustado` (agrupando ocorrências repetitivas por diretório/padrão e marcando ligações suspeitas ou não validadas com `[confirmar]`):
 
 | Bloco | O que mapeia |
 |---|---|

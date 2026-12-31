@@ -27,7 +27,7 @@ In medium and large repositories, editing one file often breaks assumptions else
 ```mermaid
 flowchart TD
     A["User Request / Task"] --> B{"Edit with possible dependents or unmapped files?"}
-    B -- "No (pure Q&A or trivial 1-line/typo fix in an already open isolated file)" --> Z["Skip Scout — answer/edit directly"]
+    B -- "No (pure Q&A or trivial 1-line/typo fix in an already open isolated file, or target already mapped with no scope change)" --> Z["Skip Scout — answer/edit directly"]
     B -- "Yes (automatic passive default or /scout-project)" --> C["Stage 1: Dispatch Read-Only Scout (focused on the target)"]
     C --> C0["Step 0: Detect pre-existing project map<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
     C0 --> C1["Return concise 6-Block Impact Map<br/>(file:line — role — what to check; omit N/A blocks)"]
@@ -47,7 +47,7 @@ flowchart TD
   - Schemas, spreadsheet/table columns, headers, API contracts, or config files (CSV, JSON, YAML, SQL);
   - Dashboards, reports, UI templates, or external mirrors/syncs;
   - Folder reorganizations, migrations, or deprecations.
-- **When NOT to activate:** skip only for pure Q&A (no edits) or a trivial 1-line/typo fix in an already open, known-isolated file.
+- **When NOT to activate:** skip only for pure Q&A (no edits) or a trivial 1-line/typo fix in an already open, known-isolated file, or a target already mapped in this conversation with no change in scope.
 
 > **Tip for consistent passive activation:** add 2 lines to your global or project `AGENTS.md` / `CLAUDE.md` instructing the agent to run `scout-project` before editing files in any repository.
 
@@ -74,7 +74,7 @@ When using `codebase-memory-mcp`, the skill enforces two empirical guardrails:
 2. **Textual fallback before claiming "no callers":** in-function imports, dynamic imports, and aliased imports (`import mod as m`) are often missed silently by AST graphs. The Scout runs whole-word text searches for both the function **and** module names (and follows any discovered aliases) across code and tests. Note that `check_index_coverage` only verifies that a file was parsed, not that every edge was resolved.
 
 ### 4. The 6-Block Impact Map
-Every Scout report uses 6 concise blocks as a **coverage checklist** (omitting any block that does not exist in the project instead of filling it with N/A) using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
+Every Scout report uses 6 concise blocks as a **coverage checklist** (omitting any block that does not exist in the project instead of filling it with N/A, and listing the omitted ones in a final "Omitted blocks" line) using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
 
 | Block | What It Captures |
 |---|---|
