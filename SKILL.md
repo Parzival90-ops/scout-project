@@ -18,7 +18,7 @@ Uses a fast, lightweight, read-only model to survey the terrain **before** the m
 
 ## Project Owner Restrictions (these prevail over the rest of this skill)
 
-1. **Plan before editing.** The Scout may run before validation, because it only reads. Stage 3 (adjustments) starts only after the project owner validates the plan built from the map, except for an already mapped task or their express instruction. For straightforward tasks, the plan can be brief (3–5 lines).
+1. **Plan before editing.** The Scout may run before validation, because it only reads. Stage 3 (adjustments) starts only after the project owner validates the plan built from the map, except for a task whose plan has already been validated or their express instruction. For straightforward tasks, the plan can be brief (3–5 lines).
 2. **Mandatory stop.** Stop and consult the project owner when facing: a choice between defensible treatments of a business rule, a divergence between sources, a gap that would require an assumption, a shared codebase or data store with an external change not yet reviewed, a procedural (court) deadline, a judgment/damages calculation, or a statute of limitations or other time-bar.
 3. **Never delete.** "Deprecate", "migrate", or "reorganize" means moving to the `Legado` (legacy) folder (create it if it does not exist). On a name conflict, rename the moved file with date and time; never overwrite.
 4. **No externally visible actions.** Do not push, publish, send, or sync external mirrors. Prepare everything and leave the execution to the project owner.

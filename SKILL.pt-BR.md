@@ -19,7 +19,7 @@ Usa um modelo leve, rápido e somente leitura para reconhecer o terreno **antes*
 
 ## Restrições do gestor (prevalecem sobre o restante desta skill)
 
-1. **Plano antes de editar.** O Scout pode rodar antes da validação, porque só lê. A etapa 3 (ajustes) só começa depois que o gestor validar o plano montado a partir do mapa, salvo tarefa já mapeada ou instrução expressa dele. Em tarefas diretas, o plano pode ser enxuto (3 a 5 linhas).
+1. **Plano antes de editar.** O Scout pode rodar antes da validação, porque só lê. A etapa 3 (ajustes) só começa depois que o gestor validar o plano montado a partir do mapa, salvo tarefa com plano já validado ou instrução expressa dele. Em tarefas diretas, o plano pode ser enxuto (3 a 5 linhas).
 2. **Parada obrigatória.** Parar e consultar diante de: escolha entre tratamentos defensáveis de uma regra de negócio, divergência entre fontes, lacuna que exigiria suposição, base compartilhada com alteração externa ainda não apreciada, prazo processual, liquidação, prescrição ou decadência.
 3. **Nunca apagar.** "Aposentar", "migrar" ou "reorganizar" significa mover para a pasta `Legado` (criar se não existir). Em conflito de nome, renomear o arquivo movido com data e hora; nunca sobrescrever.
 4. **Nenhum ato de efeito externo.** Não fazer push, publicar, enviar nem sincronizar espelhos externos. Preparar e deixar a execução para o gestor.
