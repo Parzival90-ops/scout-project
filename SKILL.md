@@ -8,7 +8,8 @@ description: >-
   flash_lite/flash, Hydrogen, Haiku) to map related files, dependencies,
   breaking points, and contradictions, saving main-model tokens and keeping
   the project coherent. Skip only for pure Q&A (no edits) or a trivial
-  1-line/typo fix in an already open, known-isolated file.
+  1-line/typo fix in an already open, known-isolated file, or a target
+  already mapped in this conversation with no change in scope.
 ---
 
 # Scout — Coherence Mapping via Fast Read-Only Subagent
@@ -35,7 +36,7 @@ Uses a fast, lightweight, read-only model to survey the terrain **before** the m
   - Dashboards, reports, UI templates, or external syncs/mirrors;
   - Folder reorganizations, migrations, or deprecating legacy structures.
 
-**Skip only** for pure Q&A (no edits) or a trivial 1-line/typo fix in an already open, known-isolated file.
+**Skip only** for pure Q&A (no edits) or a trivial 1-line/typo fix in an already open, known-isolated file, or a target already mapped in this conversation with no change in scope.
 
 ## Mandatory Workflow (4 Stages)
 
@@ -105,6 +106,8 @@ Map all related areas and dependencies in the project using these 6 blocks as a 
 
 Format for each item (if a search returns dozens of repetitive hits, group by directory/pattern instead of listing line by line; mark suspect or unverified links with `[confirm]`):
 - `path/to/file:line` — role — what needs to be checked or adjusted
+
+If any block is omitted, include a final line: "Omitted blocks: X (searched and does not exist)".
 
 At the end, highlight in up to 3 bullets the biggest risks of silent inconsistency, contradiction, or breakage if any point is missed.
 ```

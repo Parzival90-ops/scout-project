@@ -9,7 +9,8 @@ description: >-
   dependências, pontos de quebra e contradições, economizando tokens do
   modelo principal e mantendo a coerência do projeto. Só pule em perguntas
   puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já
-  aberto e sabidamente isolado.
+  aberto e sabidamente isolado, ou alvo já mapeado nesta conversa, sem
+  mudança de escopo.
 ---
 
 # Scout — Mapeamento de Coerência por Subagente Rápido
@@ -36,7 +37,7 @@ Usa um modelo leve, rápido e somente leitura para reconhecer o terreno **antes*
   - Painéis, relatórios, dashboards, UI ou sincronizações/espelhos externos;
   - Reorganização de pastas, migrações ou aposentadoria de estruturas antigas.
 
-**Só pule** em perguntas puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já aberto e sabidamente isolado.
+**Só pule** em perguntas puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já aberto e sabidamente isolado, ou alvo já mapeado nesta conversa, sem mudança de escopo.
 
 ## Fluxo obrigatório (4 etapas)
 
@@ -106,6 +107,8 @@ Mapeie as correlações existentes no projeto usando estes 6 blocos como checkli
 
 Formato de cada item (se uma busca retornar dezenas de ocorrências repetitivas, agrupe por diretório/padrão em vez de listar linha por linha; marque com `[confirmar]` ligações suspeitas ou não validadas diretamente):
 - `caminho/do/arquivo:linha` — papel — o que precisa ser conferido ou ajustado
+
+Se algum bloco for omitido, inclua uma linha final: "Blocos omitidos: X (procurei e não existe)".
 
 Ao final, destaque em até 3 bullets os maiores riscos de inconsistência silenciosa, contradição ou quebra se algum ponto ficar de fora.
 ```
