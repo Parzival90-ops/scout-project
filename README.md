@@ -26,35 +26,38 @@ In medium and large repositories, editing one file often breaks assumptions else
 
 ```mermaid
 flowchart TD
-    A["User Request / Macro Action"] --> B{"Multi-file or cross-layer change?"}
-    B -- "No (pure Q&A or trivial single-file edit)" --> Z["Skip Scout — answer/edit directly"]
-    B -- "Yes (or explicit /scout-project)" --> C["Stage 1: Dispatch Read-Only Scout (1 per macro action)"]
+    A["User Request / Task"] --> B{"Edit with possible dependents or unmapped files?"}
+    B -- "No (pure Q&A or trivial 1-line/typo fix in an already open isolated file)" --> Z["Skip Scout — answer/edit directly"]
+    B -- "Yes (automatic passive default or /scout-project)" --> C["Stage 1: Dispatch Read-Only Scout (focused on the target)"]
     C --> C0["Step 0: Detect pre-existing project map<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
-    C0 --> C1["Return concise 6-Block Impact Map<br/>(file:line — role — what to check)"]
+    C0 --> C1["Return concise 6-Block Impact Map<br/>(file:line — role — what to check; omit N/A blocks)"]
     C1 --> D["Stage 2: Cross-check with deterministic project verifiers<br/>(linters, typechecks, schema checks)"]
     D --> E["Stage 3: Check git status & apply edits in layer order<br/>(1. Code → 2. Rules/Schemas → 3. UI/Reports → 4. Tests → 5. Docs)"]
-    E --> F["Stage 4: Run tests, harden implicit couplings,<br/>update project map & report summary"]
+    E --> F["Stage 4: Run tests, propose regression hardening,<br/>update project map & report summary"]
 ```
 
 ---
 
 ## Key Features & Mechanisms
 
-### 1. Dual Activation (Explicit & Passive)
+### 1. Dual Activation (Explicit & Passive Default)
 - **Explicit:** invoke `/scout-project` (with or without a target description).
-- **Passive (automatic):** the main agent activates it automatically in medium/large projects before changes that may touch multiple files or layers:
+- **Passive (automatic default):** the main agent activates it automatically **before** running broad searches or reading files in the main context for any edit (feature, bug fix, refactoring, rule, schema, config, UI/dashboard, automation, or folder organization) where dependents may exist or files are not yet mapped in the conversation:
   - Business rules, calculations, classifications, or filters;
   - Schemas, spreadsheet/table columns, headers, API contracts, or config files (CSV, JSON, YAML, SQL);
   - Dashboards, reports, UI templates, or external mirrors/syncs;
   - Folder reorganizations, migrations, or deprecations.
-- **When NOT to activate:** pure Q&A or isolated trivial edits with no dependents.
+- **When NOT to activate:** skip only for pure Q&A (no edits) or a trivial 1-line/typo fix in an already open, known-isolated file.
 
-### 2. One Scout per Macro Action
-Each **macro action** (a change with its own goal, e.g. *"update due-date calculation rule"* or *"add a new block to the summary dashboard"*) gets **its own dedicated Scout**:
-- **Never** run one Scout for an entire multi-topic session (broad prompts produce shallow maps and hallucinated links).
-- Independent actions can launch Scouts **in parallel**; dependent actions wait for the prior action.
-- Each Scout receives **only** the context for its action (goal, keywords, ignored folders) — never the full chat history.
-- If two Scouts point to the same file, the main agent reconciles both maps before editing and applies changes one action at a time.
+> **Tip for consistent passive activation:** add 2 lines to your global or project `AGENTS.md` / `CLAUDE.md` instructing the agent to run `scout-project` before editing files in any repository.
+
+### 2. Focused Scout Scope
+Each Scout is kept focused on **one clear objective** (e.g. *"update due-date calculation rule"* or *"add a new block to the summary dashboard"*):
+- **Never** ask for a vague map of the entire conversation (broad prompts produce shallow maps and hallucinated links).
+- Independent workstreams can launch Scouts **in parallel**; dependent ones wait for the prior result.
+- Each Scout receives **only** the target context (goal, keywords, ignored folders) — never the full chat history.
+- Reuse an already open Scout to dig deeper into the same target; launch a new Scout for a distinct target.
+- If two Scouts point to the same file, the main agent reconciles both maps before editing and applies changes in order.
 
 ### 3. Step 0 — Pre-existing Project Map Detection
 Before scanning the file tree from scratch, the Scout checks whether the project already maintains a structural or knowledge map:
@@ -71,7 +74,7 @@ When using `codebase-memory-mcp`, the skill enforces two empirical guardrails:
 2. **Textual fallback before claiming "no callers":** in-function imports, dynamic imports, and aliased imports (`import mod as m`) are often missed silently by AST graphs. The Scout runs whole-word text searches for both the function **and** module names (and follows any discovered aliases) across code and tests. Note that `check_index_coverage` only verifies that a file was parsed, not that every edge was resolved.
 
 ### 4. The 6-Block Impact Map
-Every Scout report is structured into 6 concise blocks using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
+Every Scout report uses 6 concise blocks as a **coverage checklist** (omitting any block that does not exist in the project instead of filling it with N/A) using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
 
 | Block | What It Captures |
 |---|---|
@@ -153,17 +156,17 @@ Run in chat:
 1. Ask a **pure question** or request a **typo fix in a single comment** → the agent should **not** trigger the Scout.
 2. Ask for a **cross-layer change** (e.g., *"Add a new `priority` field to the CSV schema, compute it in the backend, and show it in the HTML report"*) without typing `/scout-project` → the agent should **automatically** dispatch a Scout first.
 
-### Test 3 — Block 6 (Implicit Couplings) & Multiple Macro Actions
-Give two independent macro actions in the same prompt:
+### Test 3 — Block 6 (Implicit Couplings) & Multiple Independent Targets
+Give two independent targets in the same prompt:
 ```text
 We need to do two separate things:
 1. Update the retry timeout rule in the worker and its docs.
 2. Rename the "Total" header in the exported CSV report.
 ```
 **What to verify:**
-- The agent launches **two separate Scouts** (one per macro action), not a single catch-all Scout.
+- The agent launches **two separate focused Scouts** (one per independent target), not a single catch-all Scout.
 - Block 6 flags implicit dependencies (e.g. positional column indices, hardcoded JS/Python copies, or frontend parsers expecting `"Total"`).
-- After implementing, the agent runs tests and adds a check/test for any newly uncovered implicit coupling.
+- After implementing, the agent runs tests and proposes adding a permanent check/test for any newly uncovered implicit coupling.
 
 ---
 

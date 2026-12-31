@@ -26,35 +26,38 @@ A `scout-project` impõe um reconhecimento disciplinado **antes** de qualquer ed
 
 ```mermaid
 flowchart TD
-    A["Pedido do usuário / Ação macro"] --> B{"Impacta mais de um arquivo ou camada?"}
-    B -- "Não (pergunta pura ou edição trivial isolada)" --> Z["Não ativa o Scout — responde/edita direto"]
-    B -- "Sim (ou /scout-project explícito)" --> C["Etapa 1: Disparar Scout somente leitura (1 por ação macro)"]
+    A["Pedido do usuário / Tarefa"] --> B{"Edição com possíveis dependentes ou arquivos não mapeados?"}
+    B -- "Não (pergunta pura ou typo de 1 linha em arquivo isolado já aberto)" --> Z["Não ativa o Scout — responde/edita direto"]
+    B -- "Sim (padrão passivo automático ou /scout-project)" --> C["Etapa 1: Disparar Scout somente leitura (focado no alvo)"]
     C --> C0["Passo 0: Detectar mapa pré-existente do projeto<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
-    C0 --> C1["Devolver Mapa de Correlações em 6 Blocos<br/>(arquivo:linha — papel — o que conferir)"]
+    C0 --> C1["Devolver Mapa de Impacto em 6 Blocos<br/>(arquivo:linha — papel — o que conferir; omitir blocos N/A)"]
     C1 --> D["Etapa 2: Cruzar com verificadores automáticos do projeto<br/>(linters, typecheck, checagem de schema)"]
     D --> E["Etapa 3: Conferir git status e aplicar ajustes em ordem<br/>(1. Código → 2. Regras/Schemas → 3. UI/Relatórios → 4. Testes → 5. Docs)"]
-    E --> F["Etapa 4: Rodar testes, blindar amarrações implícitas,<br/>atualizar o mapa do projeto e relatar fechamento"]
+    E --> F["Etapa 4: Rodar testes, propor blindagem de amarrações,<br/>atualizar o mapa do projeto e relatar fechamento"]
 ```
 
 ---
 
 ## Principais funcionalidades e mecanismos
 
-### 1. Ativação dupla (explícita e passiva)
+### 1. Ativação dupla (explícita e padrão passivo automático)
 - **Explícita:** quando o usuário invoca `/scout-project` (com ou sem descrição do alvo).
-- **Passiva (automática):** o agente principal ativa a skill automaticamente em projetos médios ou grandes antes de mudanças que possam atingir mais de um arquivo ou camada:
+- **Passiva (padrão automático):** o agente principal ativa a skill automaticamente **antes** de sair buscando ou lendo arquivos no contexto principal para qualquer edição (feature, bugfix, refatoração, regra, schema, configuração, painel/UI, automação ou organização de pastas) onde possa haver dependentes ou arquivos ainda não mapeados na conversa:
   - Regras de negócio, cálculos, classificações ou filtros;
   - Schemas, colunas de planilhas/tabelas, cabeçalhos, contratos de API ou arquivos de configuração (CSV, JSON, YAML, SQL);
   - Painéis, relatórios, dashboards, UI ou sincronizações/espelhos externos;
   - Reorganização de pastas, migrações ou aposentadoria de estruturas antigas.
-- **Quando NÃO ativar:** perguntas puras ou edições triviais isoladas sem dependentes.
+- **Quando NÃO ativar:** pule apenas em perguntas puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já aberto e sabidamente isolado.
 
-### 2. Um Scout por ação macro
-Cada **ação macro** (uma mudança com objetivo próprio, ex.: *"alterar a regra de cálculo de prazo"* ou *"novo bloco no painel de resumo"*) recebe **seu próprio Scout**:
-- **Nunca** um único Scout para a sessão inteira (escopo amplo gera mapa raso e aumenta alucinação de ligações).
-- Ações independentes podem disparar Scouts **em paralelo**; ações dependentes aguardam a anterior.
-- O prompt leva **apenas** o contexto daquela ação (objetivo, termos-chave, pastas proibidas) — nunca o histórico completo da conversa.
-- Se dois mapas apontarem o mesmo arquivo, o agente principal cruza os dois antes de editar e aplica as mudanças uma ação de cada vez.
+> **Dica para ativação passiva consistente:** adicione 2 linhas no seu `AGENTS.md` / `CLAUDE.md` (global ou do projeto) orientando o agente a acionar a skill `scout-project` antes de editar arquivos em qualquer repositório.
+
+### 2. Escopo focado do Scout
+Cada Scout é mantido focado em **um objetivo claro** (ex.: *"alterar a regra de cálculo de prazo"* ou *"novo bloco no painel de resumo"*):
+- **Nunca** peça um mapeamento vago da conversa inteira (escopo amplo gera mapa raso e aumenta alucinação de ligações).
+- Frentes de trabalho independentes podem disparar Scouts **em paralelo**; frentes dependentes aguardam o resultado anterior.
+- O prompt leva **apenas** o contexto do alvo (objetivo, termos-chave, pastas proibidas) — nunca o histórico completo da conversa.
+- Para aprofundar o mesmo alvo, reutilize o Scout já aberto; para um alvo distinto, lance um novo Scout.
+- Se dois mapas apontarem o mesmo arquivo, o agente principal cruza os dois antes de editar e aplica as mudanças em ordem.
 
 ### 3. Passo 0 — Detecção prévia de mapa do projeto
 Antes de varrer a árvore de arquivos do zero, o Scout verifica se o projeto já mantém algum mapa estrutural ou de conhecimento:
@@ -71,7 +74,7 @@ Quando o `codebase-memory-mcp` está disponível, a skill aplica dois cuidados o
 2. **Busca textual antes de dizer "ninguém mais usa":** imports dentro de função, dinâmicos ou com alias (`import modulo as m`) costumam faltar silenciosamente no grafo. O Scout faz busca textual por palavra inteira pelo nome da função **e** do módulo (seguindo aliases encontrados) no código e nos testes. O `check_index_coverage` só confirma que o arquivo foi lido, não que todas as ligações foram resolvidas.
 
 ### 4. Mapa de Correlações em 6 Blocos
-Todo relatório do Scout é entregue em 6 blocos enxutos no formato `caminho/do/arquivo:linha — papel — o que precisa ser conferido ou ajustado` (agrupando ocorrências repetitivas por diretório/padrão e marcando ligações suspeitas ou não validadas com `[confirmar]`):
+Todo relatório do Scout usa 6 blocos enxutos como **checklist de cobertura** (omitindo blocos que não existam no projeto em vez de preencher com N/A) no formato `caminho/do/arquivo:linha — papel — o que precisa ser conferido ou ajustado` (agrupando ocorrências repetitivas por diretório/padrão e marcando ligações suspeitas ou não validadas com `[confirmar]`):
 
 | Bloco | O que mapeia |
 |---|---|
@@ -153,17 +156,17 @@ Envie no chat:
 1. Faça uma **pergunta pura** ou peça uma **correção de typo em um único comentário** → o agente **não** deve acionar o Scout.
 2. Peça uma **mudança transversal** (ex.: *"Adicione uma nova coluna `prioridade` no CSV de regras, calcule no backend e exiba no relatório HTML"*) sem digitar `/scout-project` → o agente deve disparar o Scout **automaticamente**.
 
-### Teste 3 — Bloco 6 (amarrações implícitas) e múltiplas ações macro
-Passe duas ações macro independentes na mesma mensagem:
+### Teste 3 — Bloco 6 (amarrações implícitas) e múltiplos alvos independentes
+Passe dois alvos independentes na mesma mensagem:
 ```text
 Precisamos fazer duas mudanças separadas:
 1. Alterar a regra de timeout de retry no worker e atualizar a documentação.
 2. Renomear o cabeçalho "Total" no relatório CSV exportado.
 ```
 **O que observar:**
-- O agente dispara **dois Scouts separados** (um para cada ação macro), em vez de um Scout genérico para tudo.
+- O agente dispara **dois Scouts focados separados** (um para cada alvo independente), em vez de um Scout genérico para tudo.
 - O Bloco 6 identifica dependências implícitas (ex.: índices posicionais de coluna, cópias de regra em JS/Python ou parsers esperando `"Total"`).
-- Após a implementação, o agente roda os testes e adiciona uma checagem/teste permanente para qualquer amarração implícita descoberta.
+- Após a implementação, o agente roda os testes e propõe adicionar uma checagem/teste permanente para qualquer amarração implícita descoberta.
 
 ---
 
