@@ -124,16 +124,16 @@ git clone https://github.com/Parzival90-ops/scout-project.git .claude/skills/sco
 ```
 
 ### Outros agentes
-Copie o arquivo `SKILL.md` (inglês) ou `SKILL.pt-BR.md` (português, renomeando para `SKILL.md`) para a pasta de skills do seu agente, ou inclua-o nas instruções do projeto. A skill traz mapeamento pronto para Antigravity (`research` / `define_subagent`), Claude Code (`Explore` no `haiku`) e subagentes genéricos leves (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
+Copie o arquivo `SKILL.md` (português) ou `SKILL.en.md` (inglês, renomeando para `SKILL.md`) para a pasta de skills do seu agente, ou inclua-o nas instruções do projeto. A skill traz mapeamento pronto para Antigravity (`research` / `define_subagent`), Claude Code (`Explore` no `haiku`) e subagentes genéricos leves (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
 
-### Escolhendo o idioma da skill (`SKILL.md` vs `SKILL.pt-BR.md`)
+### Escolhendo o idioma da skill (`SKILL.md` vs `SKILL.en.md`)
 Este repositório inclui **versões idênticas da skill em dois idiomas**:
-- **`SKILL.md`** — Inglês (ativo por padrão ao clonar o repositório).
-- **`SKILL.pt-BR.md`** — Português (Brasil).
+- **`SKILL.md`** — Português (Brasil) (ativo por padrão ao clonar o repositório).
+- **`SKILL.en.md`** — Inglês.
 
-Se quiser ativar a versão em português como `SKILL.md`, rode dentro da pasta clonada da skill:
+Se quiser ativar a versão em inglês como `SKILL.md`, rode dentro da pasta clonada da skill:
 ```bash
-cp SKILL.pt-BR.md SKILL.md
+cp SKILL.en.md SKILL.md
 ```
 
 ---

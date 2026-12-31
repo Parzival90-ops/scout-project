@@ -124,16 +124,16 @@ git clone https://github.com/Parzival90-ops/scout-project.git .claude/skills/sco
 ```
 
 ### Other Agent Harnesses
-Copy `SKILL.md` into your agent's skills directory (or include it in your project instructions). The skill includes routing instructions for Antigravity (`research` / `define_subagent`), Claude Code (`Explore` on `haiku`), and generic read-only fast subagents (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
+Copy `SKILL.md` (Portuguese) or `SKILL.en.md` (English, renamed to `SKILL.md`) into your agent's skills directory, or include it in your project instructions. The skill includes routing instructions for Antigravity (`research` / `define_subagent`), Claude Code (`Explore` on `haiku`), and generic read-only fast subagents (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
 
-### Choosing the Skill Language (`SKILL.md` vs `SKILL.pt-BR.md`)
+### Choosing the Skill Language (`SKILL.md` vs `SKILL.en.md`)
 This repository ships **identical versions of the skill in two languages**:
-- **`SKILL.md`** — English (active by default when you clone the repo).
-- **`SKILL.pt-BR.md`** — Portuguese (Brazil).
+- **`SKILL.md`** — Portuguese (Brazil) (active by default when you clone the repo).
+- **`SKILL.en.md`** — English.
 
-If you prefer the Portuguese skill instructions to be the active `SKILL.md`, run inside the cloned skill folder:
+If you prefer the English skill instructions to be the active `SKILL.md`, run inside the cloned skill folder:
 ```bash
-cp SKILL.pt-BR.md SKILL.md
+cp SKILL.en.md SKILL.md
 ```
 
 ---
