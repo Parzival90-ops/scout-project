@@ -2,17 +2,17 @@
 
 > 🇧🇷 **Português (Brasil)** | 🇺🇸 **[English](README.md)**
 
-**`scout-project`** é uma skill de mapeamento de coerência somente leitura para agentes de código com IA (**Antigravity**, **Claude Code** e outros ambientes multiagente). Antes de o modelo principal editar código, regras de negócio, schemas, painéis ou estrutura de pastas, ela dispara um **subagente leve, rápido e somente leitura** (ex.: `flash_lite`/`flash`, Hydrogen, Haiku) para reconhecer o terreno e devolver um mapa enxuto e acionável de impacto.
+**`scout-project`** é uma skill de mapeamento de coerência somente leitura para agentes de código com IA (**Antigravity**, **Claude Code** e outros ambientes multiagente). Ela é de **uso irrestrito em projetos de qualquer porte** — sendo **especialmente útil em projetos médios e grandes**. Antes de o modelo maior (que arquiteta a estrutura e desenvolve o projeto) editar código, regras de negócio, schemas, painéis ou pastas, ela dispara um **subagente mais rápido, mais simples e somente leitura** (ex.: `flash_lite`/`flash`, Hydrogen, Haiku) para entregar um mapeamento direcionado e acionável.
 
 Seu objetivo é duplo:
-1. **Evitar quebras silenciosas e contradições** entre camadas (código, configurações/CSVs, painéis/UI, testes, documentação e amarrações implícitas).
-2. **Economizar tokens e contexto do modelo principal**, eliminando rodadas exploratórias amplas na conversa principal.
+1. **Trazer mais coerência ao projeto e evitar lacunas, pontos de redundância, contradições e erros silenciosos** entre camadas (código, configurações/CSVs, painéis/UI, testes, documentação e amarrações implícitas).
+2. **Reduzir o consumo de tokens e as alucinações do modelo principal**, tirando buscas exploratórias amplas da conversa principal e entregando apenas os trechos exatos que importam.
 
 ---
 
 ## Por que usar a `scout-project`?
 
-Em projetos médios e grandes, alterar um único arquivo frequentemente quebra premissas em outros lugares:
+Em qualquer projeto com múltiplos arquivos — e especialmente em projetos médios e grandes — alterar um único arquivo frequentemente gera lacunas, redundâncias ou quebra premissas em outros lugares:
 - Um índice de coluna ou cabeçalho de CSV muda e quebra silenciosamente um painel ou parser.
 - Uma regra de negócio é atualizada em Python, mas uma cópia da mesma regra em JavaScript ou numa planilha fica desatualizada.
 - Um ADR, README ou grafo de conhecimento automatizado fica defasado em relação ao código.
@@ -140,7 +140,7 @@ cp SKILL.en.md SKILL.md
 
 ## Como testar
 
-Após instalar, experimente estes 3 cenários em qualquer repositório médio ou grande:
+Após instalar, experimente estes 3 cenários em qualquer repositório (pequeno, médio ou grande):
 
 ### Teste 1 — Invocação explícita
 Envie no chat:

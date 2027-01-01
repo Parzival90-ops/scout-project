@@ -14,7 +14,7 @@ description: >-
 
 # Scout — Coherence Mapping via Fast Read-Only Subagent
 
-Uses a fast, lightweight, read-only model to survey the terrain **before** the main agent edits code, rules, schemas, dashboards, automations, or folder structures — preventing forgotten areas, silent breakages, contradictions, and unnecessary token spend in the main model.
+Designed for unrestricted use across projects of any size (and especially valuable in medium and large projects), this skill dispatches a faster, lighter, read-only model to survey the terrain **before** the larger model that architects and develops the project edits code, rules, schemas, dashboards, automations, or folder structures — reducing token spend and hallucinations in the main model while improving coherence and preventing gaps, redundancies, contradictions, and silent errors.
 
 ## Project Owner Restrictions (these prevail over the rest of this skill)
 

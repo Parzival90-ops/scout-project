@@ -15,7 +15,7 @@ description: >-
 
 # Scout — Mapeamento de Coerência por Subagente Rápido
 
-Usa um modelo leve, rápido e somente leitura para reconhecer o terreno **antes** de o agente principal editar código, regras, schemas, painéis, automações ou estrutura de pastas — evitando áreas esquecidas, quebras silenciosas, contradições e gasto desnecessário de tokens no modelo principal.
+De uso irrestrito em projetos de qualquer porte (e especialmente útil em projetos médios e grandes), aciona um modelo mais rápido, simples e somente leitura para reconhecer o terreno **antes** de o modelo maior (que arquiteta e desenvolve o projeto) editar código, regras, schemas, painéis, automações ou estrutura de pastas — reduzindo consumo de tokens e alucinações do modelo principal, trazendo mais coerência e evitando lacunas, redundâncias, contradições e erros silenciosos.
 
 ## Restrições do gestor (prevalecem sobre o restante desta skill)
 

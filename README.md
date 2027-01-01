@@ -2,17 +2,17 @@
 
 > 🇺🇸 **English** | 🇧🇷 **[Português (Brasil)](README.pt-BR.md)**
 
-**`scout-project`** is a read-only coherence-mapping skill for AI coding agents (**Antigravity**, **Claude Code**, and similar multi-agent harnesses). Before the main model edits code, business rules, schemas, dashboards, or folder structures, it dispatches a **fast, lightweight, read-only subagent** (e.g. `flash_lite`/`flash`, Hydrogen, Haiku) to scout the project and return a concise, actionable impact map.
+**`scout-project`** is a read-only coherence-mapping skill for AI coding agents (**Antigravity**, **Claude Code**, and similar multi-agent harnesses). It is built for **unrestricted use across projects of any size** — and is **especially valuable in medium and large repositories**. Before the larger model that architects and develops the project edits code, business rules, schemas, dashboards, or folder structures, it dispatches a **faster, lighter, read-only subagent** (e.g. `flash_lite`/`flash`, Hydrogen, Haiku) to produce a targeted, actionable impact map.
 
 Its goal is twofold:
-1. **Prevent silent regressions and contradictions** across layers (code, configs/CSVs, UI/dashboards, tests, docs, and implicit couplings).
-2. **Save main-model tokens and context** by avoiding broad exploratory searches in the primary conversation.
+1. **Improve project coherence and prevent gaps, redundancies, contradictions, and silent errors** across layers (code, configs/CSVs, UI/dashboards, tests, docs, and implicit couplings).
+2. **Reduce token consumption and hallucinations in the main model** by keeping broad exploratory searches out of the primary conversation and handing the architect/developer model only the exact excerpts that matter.
 
 ---
 
 ## Why Use `scout-project`?
 
-In medium and large repositories, editing one file often breaks assumptions elsewhere:
+In any multi-file project — and especially in medium and large repositories — editing one file often creates gaps, duplicate logic, or breaks assumptions elsewhere:
 - A column index or CSV header changes, silently breaking a dashboard or parser.
 - A business rule is updated in Python, while a duplicated copy in JavaScript or a spreadsheet formula stays outdated.
 - An ADR, README, or automated knowledge graph drifts out of sync with the implementation.
@@ -140,7 +140,7 @@ cp SKILL.en.md SKILL.md
 
 ## How to Test It
 
-Once installed, try these 3 test scenarios on any medium-sized repository:
+Once installed, try these 3 test scenarios on any repository (small, medium, or large):
 
 ### Test 1 — Explicit Invocation
 Run in chat:
