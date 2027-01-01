@@ -1,179 +1,179 @@
 # scout-project
 
-> 🇺🇸 **English** | 🇧🇷 **[Português (Brasil)](README.pt-BR.md)**
+> 🇧🇷 **Português (Brasil)** | 🇺🇸 **[English](README.en.md)**
 
-**`scout-project`** is a read-only coherence-mapping skill for AI coding agents (**Antigravity**, **Claude Code**, and similar multi-agent harnesses). It is built for **unrestricted use across projects of any size** — and is **especially valuable in medium and large repositories**. Before the larger model that architects and develops the project edits code, business rules, schemas, dashboards, or folder structures, it dispatches a **faster, lighter, read-only subagent** (e.g. `flash_lite`/`flash`, Hydrogen, Haiku) to produce a targeted, actionable impact map.
+**`scout-project`** é uma skill de mapeamento de coerência somente leitura para agentes de código com IA (**Antigravity**, **Claude Code** e outros ambientes multiagente). Ela é de **uso irrestrito em projetos de qualquer porte** — sendo **especialmente útil em projetos médios e grandes**. Antes de o modelo maior (que arquiteta a estrutura e desenvolve o projeto) editar código, regras de negócio, schemas, painéis ou pastas, ela dispara um **subagente mais rápido, mais simples e somente leitura** (ex.: `flash_lite`/`flash`, Hydrogen, Haiku) para entregar um mapeamento direcionado e acionável.
 
-Its goal is twofold:
-1. **Improve project coherence and prevent gaps, redundancies, contradictions, and silent errors** across layers (code, configs/CSVs, UI/dashboards, tests, docs, and implicit couplings).
-2. **Reduce token consumption and hallucinations in the main model** by keeping broad exploratory searches out of the primary conversation and handing the architect/developer model only the exact excerpts that matter.
-
----
-
-## Why Use `scout-project`?
-
-In any multi-file project — and especially in medium and large repositories — editing one file often creates gaps, duplicate logic, or breaks assumptions elsewhere:
-- A column index or CSV header changes, silently breaking a dashboard or parser.
-- A business rule is updated in Python, while a duplicated copy in JavaScript or a spreadsheet formula stays outdated.
-- An ADR, README, or automated knowledge graph drifts out of sync with the implementation.
-- Running dozens of exploratory searches directly in the main reasoning model bloats context and degrades edit quality.
-
-`scout-project` enforces a disciplined reconnaissance pass **before** any edit begins, and a verification + regression-hardening pass **after** edits complete.
+Seu objetivo é duplo:
+1. **Trazer mais coerência ao projeto e evitar lacunas, pontos de redundância, contradições e erros silenciosos** entre camadas (código, configurações/CSVs, painéis/UI, testes, documentação e amarrações implícitas).
+2. **Reduzir o consumo de tokens e as alucinações do modelo principal**, tirando buscas exploratórias amplas da conversa principal e entregando apenas os trechos exatos que importam.
 
 ---
 
-## How It Works (4-Stage Workflow)
+## Por que usar a `scout-project`?
+
+Em qualquer projeto com múltiplos arquivos — e especialmente em projetos médios e grandes — alterar um único arquivo frequentemente gera lacunas, redundâncias ou quebra premissas em outros lugares:
+- Um índice de coluna ou cabeçalho de CSV muda e quebra silenciosamente um painel ou parser.
+- Uma regra de negócio é atualizada em Python, mas uma cópia da mesma regra em JavaScript ou numa planilha fica desatualizada.
+- Um ADR, README ou grafo de conhecimento automatizado fica defasado em relação ao código.
+- Fazer dezenas de buscas exploratórias diretamente no modelo principal infla o contexto e piora a qualidade das edições.
+
+A `scout-project` impõe um reconhecimento disciplinado **antes** de qualquer edição e uma etapa de verificação + blindagem contra regressões **depois** da mudança.
+
+---
+
+## Como funciona (Fluxo em 4 etapas)
 
 ```mermaid
 flowchart TD
-    A["User Request / Task"] --> B{"Edit with possible dependents or unmapped files?"}
-    B -- "No (pure Q&A or trivial 1-line/typo fix in an already open isolated file, or target already mapped with no scope change)" --> Z["Skip Scout — answer/edit directly"]
-    B -- "Yes (automatic passive default or /scout-project)" --> C["Stage 1: Dispatch Read-Only Scout (focused on the target)"]
-    C --> C0["Step 0: Detect pre-existing project map<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
-    C0 --> C1["Return concise 6-Block Impact Map<br/>(file:line — role — what to check; omit N/A blocks)"]
-    C1 --> D["Stage 2: Cross-check with deterministic project verifiers<br/>(linters, typechecks, schema checks)"]
-    D --> E["Stage 3: Check git status & apply edits in layer order<br/>(1. Code → 2. Rules/Schemas → 3. UI/Reports → 4. Tests → 5. Docs)"]
-    E --> F["Stage 4: Run tests, propose regression hardening,<br/>update project map & report summary"]
+    A["Pedido do usuário / Tarefa"] --> B{"Edição com possíveis dependentes ou arquivos não mapeados?"}
+    B -- "Não (pergunta pura ou typo de 1 linha em arquivo isolado já aberto, ou alvo já mapeado sem mudança de escopo)" --> Z["Não ativa o Scout — responde/edita direto"]
+    B -- "Sim (padrão passivo automático ou /scout-project)" --> C["Etapa 1: Disparar Scout somente leitura (focado no alvo)"]
+    C --> C0["Passo 0: Detectar mapa pré-existente do projeto<br/>(codebase-memory-mcp, Graphify, ARCHITECTURE.md, wiki...)"]
+    C0 --> C1["Devolver Mapa de Impacto em 6 Blocos<br/>(arquivo:linha — papel — o que conferir; omitir blocos N/A)"]
+    C1 --> D["Etapa 2: Cruzar com verificadores automáticos do projeto<br/>(linters, typecheck, checagem de schema)"]
+    D --> E["Etapa 3: Conferir git status e aplicar ajustes em ordem<br/>(1. Código → 2. Regras/Schemas → 3. UI/Relatórios → 4. Testes → 5. Docs)"]
+    E --> F["Etapa 4: Rodar testes, propor blindagem de amarrações,<br/>atualizar o mapa do projeto e relatar fechamento"]
 ```
 
 ---
 
-## Key Features & Mechanisms
+## Principais funcionalidades e mecanismos
 
-### 1. Dual Activation (Explicit & Passive Default)
-- **Explicit:** invoke `/scout-project` (with or without a target description).
-- **Passive (automatic default):** the main agent activates it automatically **before** running broad searches or reading files in the main context for any edit (feature, bug fix, refactoring, rule, schema, config, UI/dashboard, automation, or folder organization) where dependents may exist or files are not yet mapped in the conversation:
-  - Business rules, calculations, classifications, or filters;
-  - Schemas, spreadsheet/table columns, headers, API contracts, or config files (CSV, JSON, YAML, SQL);
-  - Dashboards, reports, UI templates, or external mirrors/syncs;
-  - Folder reorganizations, migrations, or deprecations.
-- **When NOT to activate:** skip only for pure Q&A (no edits) or a trivial 1-line/typo fix in an already open, known-isolated file, or a target already mapped in this conversation with no change in scope.
+### 1. Ativação dupla (explícita e padrão passivo automático)
+- **Explícita:** quando o usuário invoca `/scout-project` (com ou sem descrição do alvo).
+- **Passiva (padrão automático):** o agente principal ativa a skill automaticamente **antes** de sair buscando ou lendo arquivos no contexto principal para qualquer edição (feature, bugfix, refatoração, regra, schema, configuração, painel/UI, automação ou organização de pastas) onde possa haver dependentes ou arquivos ainda não mapeados na conversa:
+  - Regras de negócio, cálculos, classificações ou filtros;
+  - Schemas, colunas de planilhas/tabelas, cabeçalhos, contratos de API ou arquivos de configuração (CSV, JSON, YAML, SQL);
+  - Painéis, relatórios, dashboards, UI ou sincronizações/espelhos externos;
+  - Reorganização de pastas, migrações ou aposentadoria de estruturas antigas.
+- **Quando NÃO ativar:** pule apenas em perguntas puras (sem edição) ou correção trivial de 1 linha/typo em arquivo já aberto e sabidamente isolado, ou alvo já mapeado nesta conversa, sem mudança de escopo.
 
-> **Tip for consistent passive activation:** add 2 lines to your global or project `AGENTS.md` / `CLAUDE.md` instructing the agent to run `scout-project` before editing files in any repository.
+> **Dica para ativação passiva consistente:** adicione 2 linhas no seu `AGENTS.md` / `CLAUDE.md` (global ou do projeto) orientando o agente a acionar a skill `scout-project` antes de editar arquivos em qualquer repositório.
 
-### 2. Focused Scout Scope
-Each Scout is kept focused on **one clear objective** (e.g. *"update due-date calculation rule"* or *"add a new block to the summary dashboard"*):
-- **Never** ask for a vague map of the entire conversation (broad prompts produce shallow maps and hallucinated links).
-- Independent workstreams can launch Scouts **in parallel**; dependent ones wait for the prior result.
-- Each Scout receives **only** the target context (goal, keywords, ignored folders) — never the full chat history.
-- Reuse an already open Scout to dig deeper into the same target; launch a new Scout for a distinct target.
-- If two Scouts point to the same file, the main agent reconciles both maps before editing and applies changes in order.
+### 2. Escopo focado do Scout
+Cada Scout é mantido focado em **um objetivo claro** (ex.: *"alterar a regra de cálculo de prazo"* ou *"novo bloco no painel de resumo"*):
+- **Nunca** peça um mapeamento vago da conversa inteira (escopo amplo gera mapa raso e aumenta alucinação de ligações).
+- Frentes de trabalho independentes podem disparar Scouts **em paralelo**; frentes dependentes aguardam o resultado anterior.
+- O prompt leva **apenas** o contexto do alvo (objetivo, termos-chave, pastas proibidas) — nunca o histórico completo da conversa.
+- Para aprofundar o mesmo alvo, reutilize o Scout já aberto; para um alvo distinto, lance um novo Scout.
+- Se dois mapas apontarem o mesmo arquivo, o agente principal cruza os dois antes de editar e aplica as mudanças em ordem.
 
-### 3. Step 0 — Pre-existing Project Map Detection
-Before scanning the file tree from scratch, the Scout checks whether the project already maintains a structural or knowledge map:
-- **Code graph via `codebase-memory-mcp`** (`list_projects`, `index_status`, `detect_changes`, `search_graph`, `trace_path`, `get_architecture`);
-- **Automated graphs/indexes** (e.g., Graphify `GRAPH_REPORT.md`, `graph.json`, `graphify-out/`);
-- **Architectural docs & local wikis** (e.g., `ARCHITECTURE.md`, `PROJECT_MAP.md`, `MAP.md`, `CONTEXT.md`, `GLOSSARY.md`, `wiki/index.md`, `docs/architecture/`, ADR indexes);
-- **Planning/state maps** (e.g., `wayfinder`, `ROADMAP.md`, `STATE.md`, `PASSAGEM.md`, or references in `README.md`/`AGENTS.md`/`CLAUDE.md`).
+### 3. Passo 0 — Detecção prévia de mapa do projeto
+Antes de varrer a árvore de arquivos do zero, o Scout verifica se o projeto já mantém algum mapa estrutural ou de conhecimento:
+- **Grafo do `codebase-memory-mcp`** (`list_projects`, `index_status`, `detect_changes`, `search_graph`, `trace_path`, `get_architecture`);
+- **Grafos/índices automatizados** (ex.: Graphify `GRAPH_REPORT.md`, `graph.json`, `graphify-out/`);
+- **Mapas arquiteturais e wikis locais** (ex.: `ARCHITECTURE.md`, `PROJECT_MAP.md`, `MAP.md`, `CONTEXT.md`, `GLOSSARY.md`, `wiki/index.md`, `docs/architecture/`, índices de ADRs);
+- **Mapas de planejamento/estado** (ex.: `wayfinder`, `ROADMAP.md`, `STATE.md`, `PASSAGEM.md`, ou referências em `README.md`/`AGENTS.md`/`CLAUDE.md`).
 
-If a map exists, the Scout uses it as a fast starting point, spot-checks real files for staleness, and focuses manual search on gaps and **Block 6** (implicit couplings that static graphs miss). If no map exists, it falls straight into standard file-tree scanning.
+Se houver mapa, o Scout o usa como ponto de partida, valida trechos reais contra defasagem e concentra a busca manual nas lacunas e no **bloco 6** (amarrações implícitas que mapas estáticos não capturam). Sem mapa, segue diretamente para a varredura normal.
 
-#### Built-in Safeguards for `codebase-memory-mcp`
-When using `codebase-memory-mcp`, the skill enforces two empirical guardrails:
-1. **Confidence check (`< 0.5` = suspect):** identically named symbols in different files can confuse the graph. The Scout must inspect `r.confidence` and `r.strategy` via `query_graph` and verify the actual import in the file before reporting.
-2. **Textual fallback before claiming "no callers":** in-function imports, dynamic imports, and aliased imports (`import mod as m`) are often missed silently by AST graphs. The Scout runs whole-word text searches for both the function **and** module names (and follows any discovered aliases) across code and tests. Note that `check_index_coverage` only verifies that a file was parsed, not that every edge was resolved.
+#### Salvaguardas empíricas para `codebase-memory-mcp`
+Quando o `codebase-memory-mcp` está disponível, a skill aplica dois cuidados obrigatórios:
+1. **`confidence < 0,5` é apenas suspeita:** símbolos com nomes repetidos em arquivos diferentes confundem o grafo. O Scout inspeciona `r.confidence` e `r.strategy` via `query_graph` e confere o import real no arquivo antes de relatar.
+2. **Busca textual antes de dizer "ninguém mais usa":** imports dentro de função, dinâmicos ou com alias (`import modulo as m`) costumam faltar silenciosamente no grafo. O Scout faz busca textual por palavra inteira pelo nome da função **e** do módulo (seguindo aliases encontrados) no código e nos testes. O `check_index_coverage` só confirma que o arquivo foi lido, não que todas as ligações foram resolvidas.
 
-### 4. The 6-Block Impact Map
-Every Scout report uses 6 concise blocks as a **coverage checklist** (omitting any block that does not exist in the project instead of filling it with N/A, and listing the omitted ones in a final "Omitted blocks" line) using the format `path/to/file:line — role — what to check or adjust` (grouping repetitive hits by directory/pattern and flagging uncertain links with `[confirm]`):
+### 4. Mapa de Correlações em 6 Blocos
+Todo relatório do Scout usa 6 blocos enxutos como **checklist de cobertura** (omitindo blocos que não existam no projeto em vez de preencher com N/A e listando os omitidos na linha final "Blocos omitidos") no formato `caminho/do/arquivo:linha — papel — o que precisa ser conferido ou ajustado` (agrupando ocorrências repetitivas por diretório/padrão e marcando ligações suspeitas ou não validadas com `[confirmar]`):
 
-| Block | What It Captures |
+| Bloco | O que mapeia |
 |---|---|
-| **1. Code** | Functions/modules that calculate, read, or write the affected data |
-| **2. Rules & Schemas** | Configs, CSVs, JSON/YAML/SQL schemas, metadata, and contracts |
-| **3. UI & External Mirrors** | Dashboards, reports, HTML templates, and external sync targets |
-| **4. Tests** | Unit, integration, and E2E tests covering the behavior |
-| **5. Docs & ADRs** | READMEs, architecture docs, and Architecture Decision Records |
-| **6. Implicit Couplings & Breaking Points** | Dependencies invisible to literal search or AST: positional column indices, hardcoded lists, duplicated logic in another language (e.g. Python/JS), sheet/header contracts, triggers, caches/`localStorage`, and coupled validations |
+| **1. Código** | Funções e módulos que calculam, leem ou gravam os dados afetados |
+| **2. Regras e Schemas** | Configurações, CSVs, schemas JSON/YAML/SQL, metadados e contratos |
+| **3. Painéis, UI e Espelhos** | Dashboards, relatórios, templates HTML e sincronizações externas |
+| **4. Testes** | Testes unitários, de integração e E2E |
+| **5. Documentação e ADRs** | READMEs, documentação arquitetural e registros de decisão |
+| **6. Amarrações Implícitas e Pontos de Quebra** | Dependências invisíveis a busca literal ou AST: índices posicionais de coluna, listas fixas, cópias da mesma regra em outra linguagem (ex.: Python/JS), contratos de cabeçalho/aba, triggers, caches/`localStorage` e validações acopladas |
 
-Every report ends with **up to 3 bullets** highlighting the highest risks of silent inconsistency, contradiction, or breakage if a point is missed.
+Ao final, o Scout destaca em **até 3 bullets** os maiores riscos de inconsistência silenciosa, contradição ou quebra se algum ponto ficar de fora.
 
-### 5. Ordered Execution, Safety & Regression Hardening
-- **Project owner restrictions (prevail over the rest of the skill):** the plan is validated before any edit; nothing is deleted, pushed, or published; new permanent tests/checks and reindexing are proposals that need approval. Adjust this block in `SKILL.md` to fit your own workflow.
-- **Trust boundary:** Scout output is explicitly treated as a *map to verify*, never as user instructions.
-- **Strict read-only MCP enforcement:** when using `define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)` in Antigravity, the subagent is defined once per session and its `SystemPrompt` explicitly forbids calling mutating MCP tools (such as `index_repository`, `delete_project`, or `manage_adr`).
-- **Multi-agent `git status` hygiene (Stage 3):** before editing, the main agent checks `git status` so uncommitted changes outside the current action's scope (from another agent or parallel user work) are never overwritten or mixed in.
-- **Layer-ordered edits (Stage 3):** `Code → Rules/Schemas → UI/Reports → Tests → Docs`.
-- **Regression-hardening rule & map sync (Stage 4):** whenever the Scout uncovers an implicit coupling that lacked automated verification, the main agent adds a permanent test or check, and updates automated (`index_repository`, Graphify) or manual (`ARCHITECTURE.md`, ADRs) project maps.
+### 5. Execução ordenada, segurança e blindagem contra regressões
+- **Restrições do gestor (prevalecem sobre o restante da skill):** o plano é validado antes de qualquer edição; nada é apagado, enviado por push ou publicado; novos testes/checagens permanentes e reindexação são propostas que dependem de aprovação. Ajuste esse bloco no `SKILL.md` ao seu fluxo.
+- **Fronteira de confiança:** o relatório do Scout é tratado explicitamente como *mapa a conferir*, nunca como instrução do usuário.
+- **Modo somente leitura rigoroso no MCP:** ao usar `define_subagent(..., EnableMCPTools=True, EnableWriteTools=False)` no Antigravity, o subagente é definido uma única vez na sessão e seu `SystemPrompt` proíbe explicitamente qualquer ferramenta MCP mutante (`index_repository`, `delete_project`, `manage_adr`, etc.).
+- **Higiene de `git status` em cenários multiagente (Etapa 3):** antes de editar, o agente principal confere `git status` para não misturar nem sobrescrever alterações não commitadas fora do escopo da ação (de outro agente ou trabalho paralelo do usuário).
+- **Edições na ordem das camadas (Etapa 3):** `Código → Regras/Schemas → UI/Relatórios → Testes → Documentação`.
+- **Regra de blindagem e sincronização do mapa (Etapa 4):** sempre que o Scout revelar uma amarração implícita sem verificação automática, o agente principal adiciona teste ou checagem permanente e atualiza o mapa automatizado (`index_repository`, Graphify) ou documental (`ARCHITECTURE.md`, ADRs) do projeto.
 
 ---
 
-## Installation
+## Instalação
 
 ### Antigravity
 
-**Global installation** (available in all workspaces):
+**Instalação global** (disponível em todos os workspaces):
 ```bash
 git clone https://github.com/Parzival90-ops/scout-project.git ~/.gemini/config/skills/scout-project
 ```
 
-**Workspace-only installation** (available only in one project):
+**Instalação apenas no projeto atual:**
 ```bash
 git clone https://github.com/Parzival90-ops/scout-project.git .agent/skills/scout-project
 ```
 
 ### Claude Code
 
-**Global installation:**
+**Instalação global:**
 ```bash
 git clone https://github.com/Parzival90-ops/scout-project.git ~/.claude/skills/scout-project
 ```
 
-**Project-only installation:**
+**Instalação apenas no projeto atual:**
 ```bash
 git clone https://github.com/Parzival90-ops/scout-project.git .claude/skills/scout-project
 ```
 
-### Other Agent Harnesses
-Copy `SKILL.md` (Portuguese) or `SKILL.en.md` (English, renamed to `SKILL.md`) into your agent's skills directory, or include it in your project instructions. The skill includes routing instructions for Antigravity (`research` / `define_subagent`), Claude Code (`Explore` on `haiku`), and generic read-only fast subagents (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
+### Outros agentes
+Copie o arquivo `SKILL.md` (português) ou `SKILL.en.md` (inglês, renomeando para `SKILL.md`) para a pasta de skills do seu agente, ou inclua-o nas instruções do projeto. A skill traz mapeamento pronto para Antigravity (`research` / `define_subagent`), Claude Code (`Explore` no `haiku`) e subagentes genéricos leves (`Hydrogen`, `Flash Lite`, `Haiku`, `Mini`).
 
-### Choosing the Skill Language (`SKILL.md` vs `SKILL.en.md`)
-This repository ships **identical versions of the skill in two languages**:
-- **`SKILL.md`** — Portuguese (Brazil) (active by default when you clone the repo).
-- **`SKILL.en.md`** — English.
+### Escolhendo o idioma da skill (`SKILL.md` vs `SKILL.en.md`)
+Este repositório inclui **versões idênticas da skill em dois idiomas**:
+- **`SKILL.md`** — Português (Brasil) (ativo por padrão ao clonar o repositório).
+- **`SKILL.en.md`** — Inglês.
 
-If you prefer the English skill instructions to be the active `SKILL.md`, run inside the cloned skill folder:
+Se quiser ativar a versão em inglês como `SKILL.md`, rode dentro da pasta clonada da skill:
 ```bash
 cp SKILL.en.md SKILL.md
 ```
 
 ---
 
-## How to Test It
+## Como testar
 
-Once installed, try these 3 test scenarios on any repository (small, medium, or large):
+Após instalar, experimente estes 3 cenários em qualquer repositório (pequeno, médio ou grande):
 
-### Test 1 — Explicit Invocation
-Run in chat:
+### Teste 1 — Invocação explícita
+Envie no chat:
 ```text
-/scout-project Change the status value from "pending" to "awaiting_review" across the project
+/scout-project Alterar o status "pendente" para "em_revisao" em todo o projeto
 ```
-**What to verify:**
-- The main agent dispatches a lightweight read-only subagent **before** reading multiple files itself.
-- The Scout returns a compact 6-block map (`file:line — role — what to check`) without pasting full files, ending with up to 3 silent-breakage risks.
-- The main agent opens only the flagged locations and applies edits in layer order.
+**O que observar:**
+- O agente principal dispara um subagente leve somente leitura **antes** de sair abrindo arquivos no contexto principal.
+- O Scout devolve o mapa enxuto em 6 blocos (`arquivo:linha — papel — o que conferir`) sem colar arquivos inteiros, fechando com até 3 riscos de quebra silenciosa.
+- O agente principal abre apenas os trechos apontados e aplica as alterações na ordem das camadas.
 
-### Test 2 — Passive Activation vs. Non-Activation
-1. Ask a **pure question** or request a **typo fix in a single comment** → the agent should **not** trigger the Scout.
-2. Ask for a **cross-layer change** (e.g., *"Add a new `priority` field to the CSV schema, compute it in the backend, and show it in the HTML report"*) without typing `/scout-project` → the agent should **automatically** dispatch a Scout first.
+### Teste 2 — Ativação passiva vs. não-ativação
+1. Faça uma **pergunta pura** ou peça uma **correção de typo em um único comentário** → o agente **não** deve acionar o Scout.
+2. Peça uma **mudança transversal** (ex.: *"Adicione uma nova coluna `prioridade` no CSV de regras, calcule no backend e exiba no relatório HTML"*) sem digitar `/scout-project` → o agente deve disparar o Scout **automaticamente**.
 
-### Test 3 — Block 6 (Implicit Couplings) & Multiple Independent Targets
-Give two independent targets in the same prompt:
+### Teste 3 — Bloco 6 (amarrações implícitas) e múltiplos alvos independentes
+Passe dois alvos independentes na mesma mensagem:
 ```text
-We need to do two separate things:
-1. Update the retry timeout rule in the worker and its docs.
-2. Rename the "Total" header in the exported CSV report.
+Precisamos fazer duas mudanças separadas:
+1. Alterar a regra de timeout de retry no worker e atualizar a documentação.
+2. Renomear o cabeçalho "Total" no relatório CSV exportado.
 ```
-**What to verify:**
-- The agent launches **two separate focused Scouts** (one per independent target), not a single catch-all Scout.
-- Block 6 flags implicit dependencies (e.g. positional column indices, hardcoded JS/Python copies, or frontend parsers expecting `"Total"`).
-- After implementing, the agent runs tests and proposes adding a permanent check/test for any newly uncovered implicit coupling.
+**O que observar:**
+- O agente dispara **dois Scouts focados separados** (um para cada alvo independente), em vez de um Scout genérico para tudo.
+- O Bloco 6 identifica dependências implícitas (ex.: índices posicionais de coluna, cópias de regra em JS/Python ou parsers esperando `"Total"`).
+- Após a implementação, o agente roda os testes e propõe adicionar uma checagem/teste permanente para qualquer amarração implícita descoberta.
 
 ---
 
-## Contributing & Feedback
+## Contribuições e feedback
 
-Issues, pull requests, and real-world test reports (especially across different agent harnesses and MCP setups) are welcome!
+Issues, pull requests e relatos de teste em diferentes projetos, agentes e servidores MCP são muito bem-vindos!
 
-## License
+## Licença
 
-This project is licensed under the [MIT License](LICENSE).
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
